@@ -1,0 +1,57 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@inject CartService CartService
+
+<PageTitle>Магазин</PageTitle>
+
+<h1 class="mb-4">Каталог товаров</h1>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @message
+        <button type="button" class="btn-close" @onclick="() => message = string.Empty"></button>
+    </div>
+}
+
+<div class="row">
+    @foreach (var product in products)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">@product.Name</h5>
+                    <p class="card-text text-muted flex-grow-1">@product.Description</p>
+                    <h4 class="text-primary fw-bold mb-3">@product.Price.ToString("C")</h4>
+                    <button class="btn btn-outline-primary" @onclick="() => AddToCart(product)">
+                        🛒 Добавить в корзину
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mt-4 text-center">
+    <a href="/cart" class="btn btn-warning btn-lg">🛒 Перейти в корзину</a>
+</div>
+
+@code {
+    private List<Product> products = new()
+    {
+        new() { Id = 1, Name = "Смартфон X", Description = "Мощный процессор, отличная камера", Price = 59990 },
+        new() { Id = 2, Name = "Ноутбук Pro", Description = "Для работы, учёбы и игр", Price = 124990 },
+        new() { Id = 3, Name = "Наушники Bass", Description = "Активное шумоподавление, 30ч работы", Price = 7490 }
+    };
+
+    private string message = "";
+
+    private void AddToCart(Product product)
+    {
+        CartService.AddItem(product);
+        message = $"{product.Name} успешно добавлен!";
+    }
+}

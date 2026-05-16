@@ -1,0 +1,72 @@
+﻿@page "/cart"
+@rendermode InteractiveServer
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@inject CartService CartService
+@implements IDisposable
+
+<PageTitle>Корзина</PageTitle>
+
+<h1 class="mb-4">🛒 Ваша корзина</h1>
+
+@if (CartService.Items.Count == 0)
+{
+    <div class="alert alert-info">Корзина пуста. <a href="/" class="alert-link">Перейти в каталог</a></div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Товар</th>
+                    <th>Цена за шт.</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in CartService.Items)
+                {
+                    <tr>
+                        <td class="fw-medium">@item.Product.Name</td>
+                        <td>@item.Product.Price.ToString("C")</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="() => CartService.UpdateQuantity(item.Product.Id, item.Quantity - 1)">−</button>
+                                <span class="px-3 align-middle fw-bold">@item.Quantity</span>
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="() => CartService.UpdateQuantity(item.Product.Id, item.Quantity + 1)">+</button>
+                            </div>
+                        </td>
+                        <td class="fw-bold text-success">@(item.Product.Price* item.Quantity).ToString("C")</td>
+                        <td>
+                            <button class="btn btn-outline-danger btn-sm" @onclick="() => CartService.RemoveItem(item.Product.Id)">🗑️ Удалить</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+        <div class="card p-4 shadow-sm border-primary" style="min-width: 280px;">
+            <h5 class="text-muted mb-2">Итого к оплате:</h5>
+            <h2 class="text-primary fw-bold mb-3">@CartService.GetTotal().ToString("C")</h2>
+            <button class="btn btn-outline-danger w-100" @onclick="CartService.Clear">Очистить корзину</button>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        
+        CartService.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        CartService.OnChange -= StateHasChanged;
+    }
+}
